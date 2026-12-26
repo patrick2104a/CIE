@@ -1,0 +1,35 @@
+# Levanta la API con su base de datos ya cargada: docker compose up --build
+# Las credenciales son solo para uso local; la base no se expone fuera de Docker.
+services:
+  db:
+    image: postgres:18
+    environment:
+      POSTGRES_DB: cie
+      POSTGRES_USER: cie
+      POSTGRES_PASSWORD: cie
+    volumes:
+      - ./db/init:/docker-entrypoint-initdb.d:ro
+      - datos:/var/lib/postgresql
+    healthcheck:
+      # -h localhost: no responde hasta que termina la carga inicial de datos
+      test: ["CMD", "pg_isready", "-h", "localhost", "-U", "cie", "-d", "cie"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+
+  api:
+    build:
+      context: .
+      dockerfile: dockerfile
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/cie
+      DB_USERNAME: cie
+      DB_PASSWORD: cie
+    ports:
+      - "${API_PORT:-8080}:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  datos:
