@@ -2,7 +2,9 @@
 
 API REST de solo lectura para consultar los **14 434 diagnósticos** en español de la Clasificación Internacional de Enfermedades (CIE-10). Permite buscar por clave o por descripción, con paginación y orden.
 
-**Tecnologías:** Java 21 · Spring Boot 4 · Spring Data JPA · PostgreSQL · Swagger (OpenAPI) · Docker · JUnit
+**[Probar la API en línea](https://TU-SERVICIO.onrender.com/swagger-ui.html)** (la primera petición puede tardar alrededor de un minuto, mientras el servidor gratuito se activa)
+
+**Tecnologías:** Java 21 · Spring Boot 4 · Spring Data JPA · PostgreSQL · Swagger (OpenAPI) · Docker · JUnit · Render · Supabase
 
 ![Documentación de la API en Swagger](docs/swagger.png)
 
@@ -83,6 +85,16 @@ src/main/java/com/api/cie
 ```
 
 **Ejecutar sin Docker:** con un PostgreSQL propio, crea la tabla y carga `db/init/enfermedades.csv` siguiendo [este script](db/init/01_crear_y_cargar.sql). Luego copia `.env.example` como `.env`, completa tus credenciales y ejecuta `./mvnw spring-boot:run`.
+
+## Despliegue
+
+La API corre en Render a partir del [`dockerfile`](dockerfile) y la base de datos está en Supabase. La conexión se configura con variables de entorno, así que no hay credenciales en el repositorio:
+
+| Variable | Valor |
+|---|---|
+| `DB_URL` | `jdbc:postgresql://<host>:5432/postgres?sslmode=require` |
+| `DB_USERNAME` | Usuario de la base de datos |
+| `DB_PASSWORD` | Contraseña de la base de datos |
 
 ## Aviso
 
