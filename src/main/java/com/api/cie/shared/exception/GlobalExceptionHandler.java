@@ -2,6 +2,8 @@ package com.api.cie.shared.exception;
 
 import java.util.List;
 
+import org.apache.tomcat.util.http.InvalidParameterException;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.core.PropertyReferenceException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -57,6 +59,15 @@ public class GlobalExceptionHandler {
         return ResponseEntity
                 .badRequest()
                 .body(ResponseBase.error("Campo de ordenamiento no válido: " + ex.getPropertyName()));
+    }
+
+    // Texto mal codificado en la URL (Tomcat) o con caracteres que PostgreSQL no admite, como el nulo.
+    // La API es de solo lectura: un error de datos siempre viene de lo que envió el cliente.
+    @ExceptionHandler({ InvalidParameterException.class, DataIntegrityViolationException.class })
+    public ResponseEntity<ResponseBase<Object>> handleInvalidText(Exception ex) {
+        return ResponseEntity
+                .badRequest()
+                .body(ResponseBase.error("La petición contiene caracteres no válidos"));
     }
 
     @ExceptionHandler(NoResourceFoundException.class)
